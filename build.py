@@ -416,7 +416,7 @@ def pagina_inicial(assuntos: list[Assunto]) -> str:
   <div class="texto intro">{INTRODUCAO}</div>
   <div class="filete"></div>
   <p class="chamada">{e(CHAMADA)}</p>
-  <figure class="ruinas"><img src="estatico/ruinas.jpg" alt="Colunas dóricas de um templo grego antigo"></figure>
+  <figure class="ruinas"><img src="estatico/ruinas.jpg" alt="Colunas dóricas de um templo grego antigo"><figcaption class="credito-foto">Foto: Ciro Magliano / Unsplash</figcaption></figure>
   <section id="assuntos" class="indice">
     <h2 class="titulo-indice">Os temas da exposição</h2>
     <div class="filete"></div>
