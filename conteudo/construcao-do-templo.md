@@ -1,8 +1,9 @@
 ---
-titulo: A Estrutura do Templo
-secao: Período Medieval · Arte Gótica
-ordem: 230
-pasta: Período medieval - construção do templo
+titulo: Construção do templo
+parte: Período Medieval
+grupo: 
+ordem: 210
+pasta: 21 - Período Medieval - Construção do templo
 # Vídeos: um por linha, no formato  - https://youtu.be/XXXX | Título do vídeo
 videos:
 # Legendas das imagens (nome do arquivo sem extensão: legenda)

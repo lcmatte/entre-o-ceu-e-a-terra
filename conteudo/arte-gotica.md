@@ -1,8 +1,9 @@
 ---
-titulo: A Arte Gótica
-secao: Período Medieval · Arte Gótica
-ordem: 220
-pasta: Período medieval - características da arte gótica
+titulo: Arte Gótica
+parte: Período Medieval
+grupo: 
+ordem: 200
+pasta: 20 - Período Medieval - Arte Gótica
 # Vídeos: um por linha, no formato  - https://youtu.be/XXXX | Título do vídeo
 videos:
 # Legendas das imagens (nome do arquivo sem extensão: legenda)

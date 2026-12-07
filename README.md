@@ -25,9 +25,10 @@ Abra `conteudo/<tema>.md`. O início do arquivo tem os dados do tema; o texto ve
 ```
 ---
 titulo: Stonehenge
-secao: Pré-História · Megalitismo
-ordem: 10
-pasta: Stonehenge
+parte: O templo
+grupo: Megalitos
+ordem: 20
+pasta: 02 - Megalitos - Stonehenge
 videos:
   - https://www.youtube.com/watch?v=XXXXXXXXXXX | Título do vídeo
 legendas:

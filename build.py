@@ -42,6 +42,15 @@ RODAPE = "Exposição “Entre o Céu e a Terra” · Trabalho final da discipli
 EXTENSOES_IMAGEM = {".jpg", ".jpeg", ".png", ".webp"}
 LARGURAS = (800, 1600)
 
+# Endereços antigos que devem continuar funcionando (antigo -> novo; "" = página inicial).
+REDIRECIONAMENTOS = {
+    "estrutura-do-templo": "construcao-do-templo",
+    "chichen-itza": "piramide-de-chichen-itza",
+    "templo-das-inscricoes": "templo-das-belas-inscricoes",
+    "medida-aurea": "",
+    "canone-de-policleto": "",
+}
+
 Image.MAX_IMAGE_PIXELS = None
 
 
@@ -61,7 +70,8 @@ class Imagem:
 class Assunto:
     slug: str
     titulo: str
-    secao: str
+    parte: str
+    grupo: str
     ordem: int
     pasta: str
     texto_html: str
@@ -69,6 +79,10 @@ class Assunto:
     legendas: dict[str, str] = field(default_factory=dict)
     creditos: str = ""
     imagens: list[Imagem] = field(default_factory=list)
+
+    @property
+    def secao(self) -> str:
+        return " · ".join(x for x in (self.parte, self.grupo) if x)
 
     @property
     def url(self) -> str:
@@ -176,7 +190,8 @@ def carregar_assuntos() -> list[Assunto]:
         a = Assunto(
             slug=md.stem,
             titulo=meta.get("titulo", md.stem),
-            secao=meta.get("secao", ""),
+            parte=meta.get("parte") or "",
+            grupo=meta.get("grupo") or "",
             ordem=int(meta.get("ordem", 999)),
             pasta=meta.get("pasta", ""),
             texto_html=markdown.markdown(corpo) if corpo else "",
@@ -369,17 +384,27 @@ CHAMADA = ("Mais do que contemplar as construções do passado, convidamos à re
 
 def pagina_inicial(assuntos: list[Assunto]) -> str:
     p = ""
-    grupos: dict[str, list[Assunto]] = {}
+    # parte -> lista de (grupo, [assuntos]) mantendo a ordem
+    partes: dict[str, list[tuple[str, list[Assunto]]]] = {}
     for a in assuntos:
-        grupos.setdefault(a.secao or "Outros", []).append(a)
+        grupos = partes.setdefault(a.parte or "Outros", [])
+        if grupos and grupos[-1][0] == a.grupo:
+            grupos[-1][1].append(a)
+        else:
+            grupos.append((a.grupo, [a]))
+
+    def cartao(a: Assunto) -> str:
+        img = (figura(a.capa, p, sizes="(min-width: 960px) 300px, 50vw") if a.capa
+               else '<div class="sem-imagem"><img src="estatico/icone.svg" alt=""></div>')
+        return f'<a class="cartao" href="{a.slug}/">{img}<span>{e(a.titulo)}</span></a>'
+
     cartoes = []
-    for secao, lista in grupos.items():
-        itens = []
-        for a in lista:
-            img = (figura(a.capa, p, sizes="(min-width: 960px) 300px, 50vw") if a.capa
-                   else '<div class="sem-imagem"><img src="estatico/icone.svg" alt=""></div>')
-            itens.append(f'<a class="cartao" href="{a.slug}/">{img}<span>{e(a.titulo)}</span></a>')
-        cartoes.append(f'<section class="grupo"><h2>{e(secao)}</h2><div class="cartoes">{"".join(itens)}</div></section>')
+    for parte, grupos in partes.items():
+        blocos = []
+        for grupo, lista in grupos:
+            titulo = f"<h3>{e(grupo)}</h3>" if grupo else ""
+            blocos.append(f'<div class="grupo">{titulo}<div class="cartoes">{"".join(map(cartao, lista))}</div></div>')
+        cartoes.append(f'<section class="parte"><h2>{e(parte)}</h2>{"".join(blocos)}</section>')
 
     corpo = f"""
 <header class="abertura">
@@ -448,8 +473,21 @@ def main() -> None:
 
     slugs = {a.slug for a in assuntos}
     for pasta in SAIDA.iterdir():
-        if pasta.is_dir() and pasta.name not in slugs | {"img", "estatico", "qrcodes"}:
+        if pasta.is_dir() and pasta.name not in slugs | set(REDIRECIONAMENTOS) | {"img", "estatico", "qrcodes"}:
             shutil.rmtree(pasta)
+    for arq in (SAIDA / "qrcodes").glob("*.*"):
+        if arq.stem not in slugs and arq.name != "index.html":
+            arq.unlink()
+
+    for antigo, novo in REDIRECIONAMENTOS.items():
+        destino = SAIDA / antigo / "index.html"
+        destino.parent.mkdir(exist_ok=True)
+        alvo = f"../{novo}/" if novo else "../"
+        destino.write_text(
+            f'<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">'
+            f'<meta http-equiv="refresh" content="0; url={alvo}"><link rel="canonical" href="{URL_BASE}{novo + "/" if novo else ""}">'
+            f'<title>{e(TITULO_EXPO)}</title></head><body><a href="{alvo}">Continuar</a></body></html>',
+            encoding="utf-8")
 
     for i, a in enumerate(assuntos):
         anterior = assuntos[i - 1] if i > 0 else None

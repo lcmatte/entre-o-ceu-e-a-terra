@@ -1,11 +1,11 @@
 ---
 titulo: Arte Árabe ou Muçulmana
-secao: Mundo Islâmico
-ordem: 160
-pasta: Arte árabe ou muçulmana
+parte: Religião e arte através da história
+grupo: 
+ordem: 150
+pasta: 15 - Arte Árabe ou Muçulmana
 # Vídeos: um por linha, no formato  - https://youtu.be/XXXX | Título do vídeo
 videos:
 creditos: 
 ---
-
 

@@ -1,8 +1,9 @@
 ---
-titulo: A Luz na Arte Gótica
-secao: Período Medieval · Arte Gótica
-ordem: 240
-pasta: Período medieval - a luz
+titulo: A luz
+parte: Período Medieval
+grupo: 
+ordem: 230
+pasta: 23 - Período Medieval - A luz
 # Vídeos: um por linha, no formato  - https://youtu.be/XXXX | Título do vídeo
 videos:
 # Legendas das imagens (nome do arquivo sem extensão: legenda)

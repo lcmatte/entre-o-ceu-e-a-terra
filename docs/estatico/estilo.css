@@ -171,8 +171,16 @@ h2 { font-size: 1rem; letter-spacing: .3em; color: var(--suave); }
 
 .indice { max-width: 1080px; margin: 0 auto; padding: 3.5rem 1rem 0; }
 .titulo-indice { font-size: 1.15rem; color: var(--tinta); }
-.grupo { margin-top: 2.2rem; }
-.grupo h2 { text-align: left; font-size: .8rem; color: var(--ouro); margin-bottom: .9rem; }
+.parte { margin-top: 3rem; }
+.parte > h2 {
+  text-align: left; font-size: .95rem; color: var(--tinta); letter-spacing: .24em;
+  padding-bottom: .6rem; border-bottom: 1px solid var(--ouro);
+}
+.grupo { margin-top: 1.4rem; }
+.grupo h3 {
+  font-family: var(--sem-serifa); font-weight: 400; text-transform: uppercase;
+  font-size: .75rem; letter-spacing: .3em; color: var(--ouro); margin: 0 0 .8rem;
+}
 .cartoes {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
