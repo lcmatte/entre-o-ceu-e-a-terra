@@ -6,6 +6,7 @@ ordem: 160
 pasta: 16 - Arte Pré-Colombiana
 # Vídeos: um por linha, no formato  - https://youtu.be/XXXX | Título do vídeo
 videos:
+  - https://www.youtube.com/watch?v=thWu3uPwENk | Pirâmides maias: como foram construídas?
 # Legendas das imagens (nome do arquivo sem extensão: legenda)
 legendas:
   CAPA - Left side view of the Pyramid of the Sun: Pirâmide do Sol, Teotihuacán
