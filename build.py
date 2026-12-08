@@ -158,10 +158,11 @@ def achar_pasta(nome: str) -> Path | None:
 
 
 def listar_imagens(assunto: Assunto) -> list[Imagem]:
-    pasta = achar_pasta(assunto.pasta)
-    if not pasta:
-        return []
-    arquivos = sorted((p for p in pasta.iterdir()
+    # Imagens da pasta do Drive + imagens extras guardadas no projeto
+    # (conteudo/imagens/<slug>/), por exemplo as que só existem dentro de um Google Doc.
+    fontes = [p for p in (achar_pasta(assunto.pasta), CONTEUDO / "imagens" / assunto.slug)
+              if p and p.is_dir()]
+    arquivos = sorted((p for pasta in fontes for p in pasta.iterdir()
                        if p.suffix.lower() in EXTENSOES_IMAGEM), key=chave_natural)
     imagens = []
     for arq in arquivos:

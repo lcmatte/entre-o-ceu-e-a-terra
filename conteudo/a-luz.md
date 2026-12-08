@@ -9,6 +9,7 @@ videos:
 # Legendas das imagens (nome do arquivo sem extensão: legenda)
 legendas:
   CAPA - Chartres_Cathedral_North_Transept_North_Rose_Window_2007_08_31: Rosácea norte da Catedral de Chartres
+  IMAGEM 1 - Interior_of_Saint-Chapelle_in_Paris: Interior da Sainte-Chapelle, Paris
 creditos: 
 ---
 
