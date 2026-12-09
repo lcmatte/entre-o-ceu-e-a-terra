@@ -40,6 +40,7 @@ SUBTITULO_EXPO = "Uma viagem pela arquitetura sagrada tradicional"
 RODAPE = "Exposição “Entre o Céu e a Terra” · Trabalho final da disciplina de Simbologia Teológica"
 
 EXTENSOES_IMAGEM = {".jpg", ".jpeg", ".jfif", ".png", ".webp"}
+EXTENSOES_VIDEO = {".mp4", ".m4v", ".webm"}
 LARGURAS = (800, 1600)
 
 # Endereços antigos que devem continuar funcionando (antigo -> novo; "" = página inicial).
@@ -80,6 +81,8 @@ class Assunto:
     creditos: str = ""
     imagens: list[Imagem] = field(default_factory=list)
     imagens_texto: list[Imagem] = field(default_factory=list)
+    # vídeos guardados na pasta do tema: (arquivo, nome no site, título)
+    videos_locais: list[tuple[Path, str, str]] = field(default_factory=list)
 
     @property
     def secao(self) -> str:
@@ -184,6 +187,21 @@ def listar_imagens(assunto: Assunto) -> list[Imagem]:
     return imagens
 
 
+def listar_videos_locais(assunto: Assunto) -> list[tuple[Path, str, str]]:
+    """Arquivos de vídeo (.mp4, .webm) da pasta do tema, exibidos com o player do navegador."""
+    fontes = [p for p in (achar_pasta(assunto.pasta), CONTEUDO / "imagens" / assunto.slug)
+              if p and p.is_dir()]
+    nfc = lambda t: unicodedata.normalize("NFC", t.strip())
+    legendas = {nfc(k): v for k, v in assunto.legendas.items()}
+    videos = []
+    for arq in sorted((p for pasta in fontes for p in pasta.iterdir()
+                       if p.suffix.lower() in EXTENSOES_VIDEO), key=chave_natural):
+        nome = f"{assunto.slug}-{slugificar(arq.stem)[:40]}{arq.suffix.lower()}"
+        titulo = legendas.get(nfc(arq.stem)) or limpar_legenda(arq.stem)
+        videos.append((arq, nome, titulo))
+    return videos
+
+
 def ler_videos(lista) -> list[tuple[str, str]]:
     videos = []
     for item in lista or []:
@@ -230,6 +248,7 @@ def carregar_assuntos() -> list[Assunto]:
             creditos=meta.get("creditos") or "",
         )
         a.imagens = listar_imagens(a)
+        a.videos_locais = listar_videos_locais(a)
         inserir_imagens_no_texto(a)
         assuntos.append(a)
     assuntos.sort(key=lambda a: (a.ordem, a.slug))
@@ -329,8 +348,13 @@ def id_vimeo(url: str) -> str | None:
     return m.group(1) if m else None
 
 
-def html_videos(videos: list[tuple[str, str]]) -> str:
+def html_videos(videos: list[tuple[str, str]], locais=(), prefixo: str = "../") -> str:
     blocos = []
+    for _arq, nome, titulo in locais:
+        legenda = f"<figcaption>{e(titulo)}</figcaption>" if titulo else ""
+        blocos.append(
+            f'<figure class="video"><video controls preload="metadata" playsinline '
+            f'src="{prefixo}video/{e(nome)}"></video>{legenda}</figure>')
     for url, titulo in videos:
         if yt := id_youtube(url):
             embed = f"https://www.youtube-nocookie.com/embed/{yt}"
@@ -376,9 +400,9 @@ def pagina_assunto(a: Assunto, anterior: Assunto | None, proximo: Assunto | None
             for n, im in enumerate(outras, 1))
         partes.append(f'<section class="bloco"><h2>Imagens</h2><div class="filete"></div>'
                       f'<div class="galeria">{itens}</div></section>')
-    if a.videos:
+    if a.videos or a.videos_locais:
         partes.append(f'<section class="bloco"><h2>Vídeos</h2><div class="filete"></div>'
-                      f'{html_videos(a.videos)}</section>')
+                      f'{html_videos(a.videos, a.videos_locais, p)}</section>')
     if a.creditos:
         partes.append(f'<p class="creditos">{e(a.creditos)}</p>')
 
@@ -505,9 +529,28 @@ def main() -> None:
         if arq not in usadas:
             arq.unlink()
 
+    # vídeos da pasta do tema: copiados como estão (só quando mudam)
+    pasta_video = SAIDA / "video"
+    pasta_video.mkdir(exist_ok=True)
+    videos_usados = set()
+    for a in assuntos:
+        for arq, nome, _ in a.videos_locais:
+            destino = pasta_video / nome
+            videos_usados.add(destino)
+            st = arq.stat()
+            if not (destino.exists() and destino.stat().st_size == st.st_size
+                    and abs(destino.stat().st_mtime - st.st_mtime) < 1):
+                print(f"  vídeo: {arq.name} ({st.st_size / 1e6:.1f} MB)")
+                shutil.copy2(arq, destino)
+        if not achar_pasta(a.pasta):  # Drive indisponível: mantém os vídeos já copiados
+            videos_usados.update(pasta_video.glob(f"{a.slug}-*"))
+    for arq in pasta_video.iterdir():
+        if arq not in videos_usados:
+            arq.unlink()
+
     slugs = {a.slug for a in assuntos}
     for pasta in SAIDA.iterdir():
-        if pasta.is_dir() and pasta.name not in slugs | set(REDIRECIONAMENTOS) | {"img", "estatico", "qrcodes"}:
+        if pasta.is_dir() and pasta.name not in slugs | set(REDIRECIONAMENTOS) | {"img", "video", "estatico", "qrcodes"}:
             shutil.rmtree(pasta)
     for arq in (SAIDA / "qrcodes").glob("*.*"):
         if arq.stem not in slugs and arq.name != "index.html":
@@ -529,7 +572,7 @@ def main() -> None:
         destino = SAIDA / a.slug / "index.html"
         destino.parent.mkdir(exist_ok=True)
         destino.write_text(pagina_assunto(a, anterior, proximo), encoding="utf-8")
-        estado = f"{len(a.imagens)} img, {len(a.videos)} vídeo(s), {'com' if a.texto_html else 'SEM'} texto"
+        estado = f"{len(a.imagens)} img, {len(a.videos) + len(a.videos_locais)} vídeo(s), {'com' if a.texto_html else 'SEM'} texto"
         print(f"  {a.slug:32} {estado}")
 
     (SAIDA / "index.html").write_text(pagina_inicial(assuntos), encoding="utf-8")

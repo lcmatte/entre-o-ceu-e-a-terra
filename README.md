@@ -47,6 +47,8 @@ Imagens que só existem dentro de um documento podem ser guardadas no projeto:
 - em `conteudo/imagens/<tema>/` entram na galeria;
 - em `conteudo/imagens/<tema>/texto/` aparecem no meio do texto, onde houver `![legenda](arquivo.jpg)`.
 
+Vídeos: além dos links do YouTube (campo `videos:`), arquivos de vídeo `.mp4` ou `.webm` colocados na pasta do tema no Drive aparecem na seção Vídeos, com o player do próprio navegador. O título vem do nome do arquivo ou do campo `legendas:`. Prefira arquivos de até cerca de 50 MB.
+
 ## Publicar as alterações
 
 No PowerShell, dentro desta pasta:

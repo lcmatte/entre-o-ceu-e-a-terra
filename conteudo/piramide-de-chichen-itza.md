@@ -6,12 +6,15 @@ ordem: 60
 pasta: 06 - Pirâmides - Pirâmide de Chichen Itzá
 # Vídeos: um por linha, no formato  - https://youtu.be/XXXX | Título do vídeo
 videos:
-  - https://www.britannica.com/place/Chichen-Itza/images-videos | Chichén Itzá: imagens e vídeos (Britannica, em inglês)
-  - https://lugares.inah.gob.mx/en/node/4335 | Chichén Itzá: vídeo de imagens, sem áudio (INAH)
 # Legendas das imagens (nome do arquivo sem extensão: legenda)
 legendas:
   CAPA: El Castillo, o Templo de Kukulcán, em Chichén Itzá (México)
   Chichen Itza. cabecça de serpente na base do_El_Castillo: Cabeça de serpente na base de El Castillo
+  185_chichen_itza_324761-1: Ruínas de Chichén Itzá em fotografia antiga
+  185_chichen_itza_desire_charnay_417699: El Castillo em fotografia de Désiré Charnay, século XIX
+  185_chichen_itza_teoberto_maler_455312: Esculturas maias em fotografia de Teobert Maler, século XIX
+  301612-templo_jaguares_chichen: Templo dos Jaguares, Chichén Itzá, em fotografia antiga
+  chichen-itza: Vista aérea de Chichén Itzá e de El Castillo
 creditos: 
 ---
 
