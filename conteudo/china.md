@@ -9,7 +9,8 @@ videos:
   - https://youtu.be/R8MlDReelxY | O Pagode de Madeira do Templo Fogong, em Yingxian
 # Legendas das imagens (nome do arquivo sem extensão: legenda)
 legendas:
-  capa: Pagode de Madeira do Templo Fogong, Yingxian (China)
+  capa Pagode de Madeira do Templo Fogong: Pagode de Madeira do Templo Fogong, Yingxian (China)
+  02 detalhe: Detalhe dos beirais do Pagode de Madeira do Templo Fogong
   03 The Statuary Inside The Wooden Tower Of Ying: Estatuária no interior do Pagode de Madeira de Yingxian
   04 Pagode de madeira de Ying Xian (condado): Teto octogonal e estátua do Buda no interior do pagode
 creditos: 
