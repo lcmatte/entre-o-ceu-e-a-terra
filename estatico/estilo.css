@@ -260,3 +260,14 @@ h2 { font-size: 1rem; letter-spacing: .3em; color: var(--suave); }
   .topo, .rodape, .nao-imprimir, .baixar, .filete { display: none; }
   .grade-qr { grid-template-columns: repeat(3, 1fr); }
 }
+
+/* imagem dentro do texto */
+.texto figure.no-texto { margin: 1.8em 0 2em; }
+.texto figure.no-texto img { display: block; width: 100%; height: auto; }
+.texto figure.no-texto figcaption {
+  font-family: var(--sem-serifa);
+  font-size: .78rem;
+  color: var(--suave);
+  padding: .45rem 0 0;
+  text-align: center;
+}

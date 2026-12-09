@@ -16,3 +16,5 @@ creditos:
 Na arquitetura gótica, a luz assume um significado que ultrapassa sua função física: representa a presença do divino, a sabedoria e a iluminação da consciência. As soluções arquitetônicas do período permitiram a abertura de grandes janelas, pelas quais a luz penetra e transforma o espaço, conferindo à matéria uma aparência de leveza e transcendência.
 
 Ao atravessar os vitrais, a luz una manifesta-se em uma multiplicidade de cores, sem perder sua natureza essencial. Essa transformação pode ser interpretada como uma expressão simbólica da unidade que se manifesta na diversidade. As rosáceas, com sua organização geométrica em torno de um centro, reforçam essa ideia, evocando a harmonia do cosmos e o retorno da multiplicidade à unidade.
+
+![A luz atravessa os vitrais e se projeta em cores no interior do templo](luz-nos-vitrais.png)

@@ -43,6 +43,10 @@ Segundo parágrafo. Use **negrito** e *itálico* se quiser.
 
 Imagens: basta colocá-las na pasta do tema no Drive. Uma imagem com **CAPA** no nome vira a imagem de destaque; as demais formam a galeria, em ordem de nome (`IMAGEM 1`, `IMAGEM 2`…).
 
+Imagens que só existem dentro de um documento podem ser guardadas no projeto:
+- em `conteudo/imagens/<tema>/` entram na galeria;
+- em `conteudo/imagens/<tema>/texto/` aparecem no meio do texto, onde houver `![legenda](arquivo.jpg)`.
+
 ## Publicar as alterações
 
 No PowerShell, dentro desta pasta:

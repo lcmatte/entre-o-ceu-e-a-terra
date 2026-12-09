@@ -79,6 +79,7 @@ class Assunto:
     legendas: dict[str, str] = field(default_factory=dict)
     creditos: str = ""
     imagens: list[Imagem] = field(default_factory=list)
+    imagens_texto: list[Imagem] = field(default_factory=list)
 
     @property
     def secao(self) -> str:
@@ -185,6 +186,27 @@ def ler_videos(lista) -> list[tuple[str, str]]:
     return videos
 
 
+def inserir_imagens_no_texto(a: Assunto) -> None:
+    """Troca ![legenda](arquivo.jpg) do texto por uma figura.
+
+    O arquivo fica em conteudo/imagens/<slug>/texto/ (fora da galeria)."""
+    pasta = CONTEUDO / "imagens" / a.slug / "texto"
+
+    def trocar(m: re.Match) -> str:
+        legenda, arquivo = html.unescape(m.group(1)), html.unescape(m.group(2))
+        caminho = pasta / arquivo
+        if not caminho.is_file():
+            print(f"AVISO: {a.slug}: imagem do texto não encontrada ({caminho})")
+            return ""
+        im = Imagem(caminho, f"{a.slug}-texto-{slugificar(caminho.stem)[:40]}", legenda)
+        a.imagens_texto.append(im)
+        cap = f"<figcaption>{e(legenda)}</figcaption>" if legenda else ""
+        return (f'<figure class="no-texto">'
+                f'{figura(im, "../", sizes="(min-width: 720px) 38rem, 100vw")}{cap}</figure>')
+
+    a.texto_html = re.sub(r'<p>\s*<img alt="([^"]*)" src="([^"]+)"\s*/?>\s*</p>', trocar, a.texto_html)
+
+
 def carregar_assuntos() -> list[Assunto]:
     assuntos = []
     for md in sorted(CONTEUDO.glob("*.md")):
@@ -202,6 +224,7 @@ def carregar_assuntos() -> list[Assunto]:
             creditos=meta.get("creditos") or "",
         )
         a.imagens = listar_imagens(a)
+        inserir_imagens_no_texto(a)
         assuntos.append(a)
     assuntos.sort(key=lambda a: (a.ordem, a.slug))
     return assuntos
@@ -461,7 +484,7 @@ def main() -> None:
 
     usadas = set()
     for a in assuntos:
-        for im in a.imagens:
+        for im in a.imagens + a.imagens_texto:
             processar_imagem(im)
             usadas.update(SAIDA / im.src(w) for w in LARGURAS)
         if not a.imagens:  # mantém imagens antigas se o Drive estiver indisponível
