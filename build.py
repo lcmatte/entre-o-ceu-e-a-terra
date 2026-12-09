@@ -167,12 +167,18 @@ def listar_imagens(assunto: Assunto) -> list[Imagem]:
     arquivos = sorted((p for pasta in fontes for p in pasta.iterdir()
                        if p.suffix.lower() in EXTENSOES_IMAGEM), key=chave_natural)
     imagens = []
+    nomes_usados: set[str] = set()
     for arq in arquivos:
         e_capa = bool(re.match(r"^capa\b", arq.stem, re.I) or re.search(r"\bcapa\b", arq.stem, re.I))
         nfc = lambda t: unicodedata.normalize("NFC", t.strip())
         legendas = {nfc(k): v for k, v in assunto.legendas.items()}
         legenda = legendas.get(nfc(arq.stem)) or limpar_legenda(arq.stem)
-        imagens.append(Imagem(arq, f"{assunto.slug}-{slugificar(arq.stem)[:40]}", legenda, e_capa))
+        nome = base = f"{assunto.slug}-{slugificar(arq.stem)[:40]}"
+        n = 2
+        while nome in nomes_usados:  # ex.: "keops2" e "keops2]" dariam o mesmo nome
+            nome, n = f"{base}-{n}", n + 1
+        nomes_usados.add(nome)
+        imagens.append(Imagem(arq, nome, legenda, e_capa))
     # capa primeiro
     imagens.sort(key=lambda im: not im.capa)
     return imagens
@@ -233,8 +239,10 @@ def carregar_assuntos() -> list[Assunto]:
 # ---------------------------------------------------------------- imagens
 def processar_imagem(im: Imagem) -> None:
     destinos = [SAIDA / im.src(w) for w in LARGURAS]
+    # As imagens geradas recebem a mesma data do original; se o original for
+    # trocado (mesmo por um arquivo com data mais antiga), as datas deixam de bater.
     mtime = im.arquivo.stat().st_mtime
-    if all(d.exists() and d.stat().st_mtime >= mtime for d in destinos):
+    if all(d.exists() and abs(d.stat().st_mtime - mtime) < 1 for d in destinos):
         return
     print(f"  imagem: {im.arquivo.name}")
     with Image.open(im.arquivo) as original:
@@ -252,6 +260,7 @@ def processar_imagem(im: Imagem) -> None:
             copia = original.copy()
             copia.thumbnail((largura, largura * 2), Image.LANCZOS)
             copia.save(destino, "JPEG", quality=80, optimize=True, progressive=True)
+            os.utime(destino, (mtime, mtime))
 
 
 # ---------------------------------------------------------------- QR codes
