@@ -173,7 +173,7 @@ def listar_imagens(assunto: Assunto) -> list[Imagem]:
     nomes_usados: set[str] = set()
     for arq in arquivos:
         e_capa = bool(re.match(r"^capa\b", arq.stem, re.I) or re.search(r"\bcapa\b", arq.stem, re.I))
-        nfc = lambda t: unicodedata.normalize("NFC", t.strip())
+        nfc = lambda t: unicodedata.normalize("NFC", t.strip()).casefold()
         legendas = {nfc(k): v for k, v in assunto.legendas.items()}
         legenda = legendas.get(nfc(arq.stem)) or limpar_legenda(arq.stem)
         nome = base = f"{assunto.slug}-{slugificar(arq.stem)[:40]}"
@@ -191,7 +191,7 @@ def listar_videos_locais(assunto: Assunto) -> list[tuple[Path, str, str]]:
     """Arquivos de vídeo (.mp4, .webm) da pasta do tema, exibidos com o player do navegador."""
     fontes = [p for p in (achar_pasta(assunto.pasta), CONTEUDO / "imagens" / assunto.slug)
               if p and p.is_dir()]
-    nfc = lambda t: unicodedata.normalize("NFC", t.strip())
+    nfc = lambda t: unicodedata.normalize("NFC", t.strip()).casefold()
     legendas = {nfc(k): v for k, v in assunto.legendas.items()}
     videos = []
     for arq in sorted((p for pasta in fontes for p in pasta.iterdir()

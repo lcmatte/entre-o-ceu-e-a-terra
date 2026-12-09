@@ -11,7 +11,6 @@ legendas:
   CAPA: Alinhamentos de Carnac, Bretanha (França)
   carnac1: Dólmen em Carnac
   carnac2: Menires em Carnac
-  carnac3: Alinhamentos de menires em Carnac
 creditos: 
 ---
 
