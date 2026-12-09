@@ -39,7 +39,7 @@ TITULO_EXPO = "Entre o Céu e a Terra"
 SUBTITULO_EXPO = "Uma viagem pela arquitetura sagrada tradicional"
 RODAPE = "Exposição “Entre o Céu e a Terra” · Trabalho final da disciplina de Simbologia Teológica"
 
-EXTENSOES_IMAGEM = {".jpg", ".jpeg", ".png", ".webp"}
+EXTENSOES_IMAGEM = {".jpg", ".jpeg", ".jfif", ".png", ".webp"}
 LARGURAS = (800, 1600)
 
 # Endereços antigos que devem continuar funcionando (antigo -> novo; "" = página inicial).
@@ -134,6 +134,7 @@ def slugificar(texto: str) -> str:
 
 def limpar_legenda(stem: str) -> str:
     s = re.sub(r"^(CAPA|IMAGEM\s*\d+)\s*-\s*", "", stem, flags=re.I)
+    s = re.sub(r"^\d+\s*[-–—.]?\s+", "", s)  # numeração no início ("02 Mihrab")
     s = s.replace("_", " ")
     s = re.sub(r"\bcapa\b", "", s, flags=re.I)
     return re.sub(r"\s+", " ", s).strip(" .,-")
